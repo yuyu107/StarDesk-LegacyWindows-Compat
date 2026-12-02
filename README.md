@@ -6,6 +6,38 @@ An unofficial compatibility project for **StarDesk**, the international edition 
 
 This is a companion project to [UU-Remote-Win7-Compat](https://github.com/yuyu107/UU-Remote-Win7-Compat), which targets the Chinese edition. The patches are not interchangeable.
 
+## Known issues and solutions
+
+### 1. StarDesk fails to start on older Windows
+
+**Affected systems:** Windows 7, Windows 8 and Windows 8.1 (x64).
+
+The following Windows loader error may appear when launching StarDesk:
+
+```text
+StarDesk.exe - Entry Point Not Found
+The procedure entry point GetDpiForWindow could not be located
+in the dynamic link library USER32.dll.
+```
+
+**Cause:** The tested StarDesk executable directly imports `GetDpiForWindow`, a DPI-related API introduced in Windows 10 version 1607. Older versions of Windows cannot resolve that import, so the program fails before its main window opens. See [Microsoft's API documentation](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdpiforwindow).
+
+**Solution:** The compatibility package supplies an application-local DPI shim using older Windows APIs. It uses `GetDeviceCaps` on Windows 7/8 and `GetDpiForMonitor` with a fallback on Windows 8.1. The original Windows system DLL is left untouched. The DPI behavior is an approximation of the newer API, not a complete implementation.
+
+### 2. Windows 7 cannot initiate remote control
+
+**Affected system:** Windows 7 SP1 x64.
+
+Even after the startup problem is resolved, StarDesk may display:
+
+> Windows 7 devices do not support initiating remote control.
+
+**Cause:** Analysis of the tested client identified a Windows version check requiring Windows 8 (NT 6.2) or later in the remote-session initiation path. This is separate from the missing DPI API.
+
+**Solution:** The Windows 7 compatibility package includes a targeted compatibility adjustment for the affected client path. It does not globally spoof the Windows version or change account authentication or device authorization. Remote screen viewing was successfully tested after the adjustment; full remote-control functionality has not been comprehensively verified.
+
+Windows 8 and 8.1 do not require this additional adjustment.
+
 ## What it does
 
 - Addresses the missing `USER32.dll!GetDpiForWindow` startup dependency using an application-local compatibility DLL.
