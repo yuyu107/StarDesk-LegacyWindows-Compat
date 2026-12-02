@@ -1,0 +1,2 @@
+clang --target=x86_64-pc-windows-msvc -O2 -ffreestanding -fno-stack-protector -c dpi.c -o dpi.obj
+lld-link /dll /noentry /nodefaultlib /machine:x64 /subsystem:windows,6.00 /osversion:6.0 /def:SDW7UI.def /out:SDW7UI.dll dpi.obj user32.lib gdi32.lib

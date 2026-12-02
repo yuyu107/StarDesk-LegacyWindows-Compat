@@ -1,0 +1,7 @@
+*.obj
+*.lib
+*.pdb
+*.exe
+*.stage*-original
+*.stage*-temp-*
+*.stage*-rollback-*
