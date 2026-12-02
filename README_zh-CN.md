@@ -6,6 +6,39 @@
 
 本项目与 [UU-Remote-Win7-Compat](https://github.com/yuyu107/UU-Remote-Win7-Compat) 为关联项目，后者面向国内版 UU 远程。两者的补丁不可混用。
 
+## 已知问题与解决方案
+
+### 1. StarDesk 无法在旧版 Windows 上启动
+
+**涉及系统：** Windows 7、Windows 8、Windows 8.1（x64）。
+
+启动原版 StarDesk 时，可能出现以下错误：
+
+```text
+StarDesk.exe - 无法找到入口
+无法定位程序输入点 GetDpiForWindow 于动态链接库 USER32.dll 上。
+```
+
+**原因：** 实测版本的 StarDesk 主程序直接导入了用于获取窗口 DPI 的 `GetDpiForWindow` 函数。该函数从 Windows 10 1607 开始提供，旧版 Windows 无法解析这个导入项，因此程序在主界面显示前就会启动失败。参考 [微软官方 API 文档](https://learn.microsoft.com/zh-cn/windows/win32/api/winuser/nf-winuser-getdpiforwindow)。
+
+**解决方式：** 补丁提供仅供 StarDesk 使用的 DPI 兼容 DLL，在 Windows 7/8 上使用 `GetDeviceCaps`，在 Windows 8.1 上优先使用 `GetDpiForMonitor` 并提供备用实现。不替换系统原有的 USER32.dll。该实现为近似兼容，并非新版 DPI API 的完整复刻。
+
+### 2. Windows 7 无法主动发起远程控制
+
+**涉及系统：** Windows 7 SP1 x64。
+
+即使解决启动问题，StarDesk 仍可能在发起远控时提示：
+
+> Windows 7 devices do not support initiating remote control.
+>
+> Windows 7 设备不支持发起远程控制。
+
+**原因：** 对实测客户端的分析发现，远控发起流程中存在要求 Windows 8（NT 6.2）及以上系统的版本判断。这与前面的 DPI API 缺失是两个独立问题。
+
+**解决方式：** Win7 兼容补丁对相关客户端流程进行局部兼容处理，不全局伪装系统版本，也不改变原有账号认证或设备授权。经实测，处理后能够正常显示远端屏幕；完整远控功能尚未全面验证。
+
+Windows 8 和 8.1 不需要这项额外处理。
+
 ## 主要功能
 
 - 使用应用私有兼容 DLL 解决 `USER32.dll!GetDpiForWindow` 缺失导致的启动失败。
