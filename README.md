@@ -47,6 +47,18 @@ Windows 8 and 8.1 do not require this additional adjustment.
 
 ## Compatibility status
 
+**Latest release: [v1.1.0](https://github.com/yuyu107/StarDesk-LegacyWindows-Compat/releases/tag/v1.1.0)** — multi-version support.
+
+| StarDesk build | OS | Startup | Remote screen viewing |
+| --- | --- | --- | --- |
+| 2.0.0.268 | Windows 7 SP1 x64 | Confirmed | Confirmed |
+| 2.0.0.268 | Windows 8.1 x64 | Confirmed | Confirmed |
+| 2.0.1.283 | Windows 7 SP1 x64 | Confirmed (v1.1.0) | Not tested |
+| 2.0.1.283 | Windows 8 / 8.1 x64 | Not runtime-tested | Not tested |
+| Future builds | Legacy Windows x64 | Experimental detection | Not tested |
+
+The OS-level summary below includes earlier verified builds, not every client version.
+
 | Operating system | Startup | Remote screen viewing |
 | --- | --- | --- |
 | Windows 7 SP1 x64 | Confirmed | Confirmed |
@@ -58,12 +70,12 @@ Full keyboard/mouse control, audio, remote hosting, virtual devices and terminal
 ## Installation
 
 1. Install the original StarDesk client from [its official website](https://www.stardesk.net/).
-2. Obtain the matching compatibility package from Releases when available, and extract it.
+2. Obtain the matching compatibility package from Releases, and extract it.
 3. Exit StarDesk completely and detach any debugger.
 4. Run `Install.cmd` as administrator. Select a language, then select either the StarDesk installation folder or its `bin` folder.
 5. Confirm the detected executable path and launch StarDesk after installation.
 
-To undo the patch, close StarDesk and run `Restore.cmd` as administrator. The tool retains an original backup and rejects unknown executable hashes. Compatibility is version-specific; it is not a universal patch for every StarDesk release.
+To undo the patch, close StarDesk and run `Restore.cmd` as administrator. Starting with v1.1.0, the tool uses dynamic PE import analysis and compatibility checks, and maintains separate original backups for different builds. Unregistered builds may be considered experimentally after structural checks and explicit user confirmation; ambiguous or incompatible builds are rejected. Future versions are not guaranteed to work.
 
 ## Languages
 
